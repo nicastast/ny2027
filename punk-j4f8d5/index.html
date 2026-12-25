@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0a0a" />
+  <title>Стёпе — Панк, Свобода и 2027!</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Onest:wght@400;500;600;700&family=Pangolin&family=Rubik+Mono+One&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-void: #0b0a0a;
+      --bg-wall: #141212;
+      --paper: #f3ede0;
+      --paper-dark: #191616;
+      --red: #ff1f4b;
+      --red-dark: #b31232;
+      --yellow: #ffe600;
+      --white: #fffcf5;
+      --muted: #b0a79b;
+
+      --font-punk: "Rubik Mono One", Impact, sans-serif;
+      --font-zine: "Pangolin", "Onest", cursive;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+      --font-body: "Onest", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-void);
+      color: var(--white);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 78% 50% at 14% 16%, rgba(255, 31, 75, 0.2), transparent 62%),
+        radial-gradient(ellipse 68% 44% at 88% 48%, rgba(255, 230, 0, 0.12), transparent 62%),
+        radial-gradient(ellipse 70% 50% at 38% 88%, rgba(255, 31, 75, 0.15), transparent 64%),
+        linear-gradient(180deg, #0b0a0a 0%, #151212 52%, #0a0909 100%);
+      position: relative;
+    }
+
+    body.locked { overflow: hidden; height: 100dvh; }
+
+    body.slam-shake {
+      animation: slamShake 0.45s linear 1;
+    }
+
+    @keyframes slamShake {
+      0%   { transform: translate(0, 0) rotate(0deg); }
+      15%  { transform: translate(-7px, 4px) rotate(-0.7deg); }
+      30%  { transform: translate(7px, -5px) rotate(0.7deg); }
+      45%  { transform: translate(-5px, -4px) rotate(-0.5deg); }
+      60%  { transform: translate(6px, 4px) rotate(0.5deg); }
+      80%  { transform: translate(-3px, 2px) rotate(-0.2deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    /* Gritty halftone photocopier background texture */
+    .halftone-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.085;
+      background-image: radial-gradient(rgba(255, 252, 245, 0.9) 1px, transparent 1.2px);
+      background-size: 16px 16px;
+    }
+
+    #riot-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Reusable masking tape */
+    .tape {
+      position: absolute;
+      width: 78px;
+      height: 24px;
+      background: rgba(255, 230, 0, 0.84);
+      border-left: 2px dotted rgba(0, 0, 0, 0.25);
+      border-right: 2px dotted rgba(0, 0, 0, 0.25);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .tape.white { background: rgba(243, 237, 224, 0.82); }
+    .tape.red { background: rgba(255, 31, 75, 0.84); }
+
+    /* ================= INTRO: PUNK GIG TICKET GATE ================= */
+    .intro-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      text-align: center;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 31, 75, 0.05) 0px,
+          rgba(255, 31, 75, 0.05) 18px,
+          transparent 18px,
+          transparent 36px
+        ),
+        rgba(9, 8, 8, 0.96);
+      transition: opacity 0.65s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.7s ease;
+    }
+
+    .intro-gate.hidden {
+      opacity: 0;
+      transform: scale(1.08) rotate(-2deg);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ticket-box {
+      position: relative;
+      max-width: 470px;
+      width: 100%;
+      padding: clamp(30px, 5vw, 44px) clamp(20px, 4vw, 34px);
+      background: #141111;
+      border: 4px solid var(--yellow);
+      box-shadow: 10px 10px 0 var(--red);
+      transform: rotate(-1.5deg);
+    }
+
+    .punk-bolt {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      display: block;
+      filter: drop-shadow(4px 4px 0 var(--red));
+      animation: boltPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes boltPulse {
+      0%, 100% { transform: rotate(-6deg) scale(1); }
+      50% { transform: rotate(6deg) scale(1.08); }
+    }
+
+    .intro-stamp {
+      display: inline-block;
+      padding: 5px 12px;
+      background: var(--red);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transform: rotate(1.8deg);
+      margin-bottom: 16px;
+    }
+
+    .intro-title {
+      font-family: var(--font-punk);
+      font-size: clamp(1.8rem, 6.8vw, 2.7rem);
+      line-height: 1.08;
+      color: var(--white);
+      text-shadow: 4px 4px 0 var(--red);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .intro-sub {
+      font-family: var(--font-zine);
+      font-size: 1.12rem;
+      line-height: 1.48;
+      color: var(--paper);
+      margin-bottom: 28px;
+    }
+
+    .slam-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 30px;
+      min-height: 54px;
+      background: var(--yellow);
+      border: 3px solid #0b0a0a;
+      box-shadow: 6px 6px 0 var(--red);
+      color: #0b0a0a;
+      font-family: var(--font-punk);
+      font-size: 0.94rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .slam-btn:hover { transform: translate(-2px, -3px) rotate(-1deg); box-shadow: 9px 9px 0 var(--red); }
+    .slam-btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--red); }
+
+    /* ================= MARQUEE TICKER ================= */
+    .marquee-wrap {
+      width: 100vw;
+      position: relative;
+      left: 50%;
+      right: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      background: var(--yellow);
+      color: #0b0a0a;
+      border-top: 3px solid #0b0a0a;
+      border-bottom: 3px solid #0b0a0a;
+      padding: 10px 0;
+      overflow: hidden;
+      transform: rotate(-1.1deg);
+      box-shadow: 0 8px 0 var(--red);
+      margin-top: 12px;
+      margin-bottom: 24px;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 32px;
+      font-family: var(--font-punk);
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      animation: marqueeScroll 24s linear infinite;
+    }
+
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ================= MAIN PAGE ================= */
+    .page-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 18px 72px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.entered .page-shell { opacity: 1; transform: translateY(0); }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0 10px;
+      pointer-events: none;
+    }
+
+    .top-tag {
+      padding: 6px 12px;
+      background: #141111;
+      border: 2px solid var(--yellow);
+      box-shadow: 3px 3px 0 var(--red);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      pointer-events: auto;
+    }
+
+    .top-riot-btn {
+      padding: 6px 13px;
+      background: var(--red);
+      border: 2px solid var(--white);
+      box-shadow: 3px 3px 0 #0b0a0a;
+      color: var(--white);
+      font-family: var(--font-punk);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.12s ease;
+    }
+
+    .top-riot-btn:hover { transform: translateY(-2px) rotate(-2deg); }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ================= HERO ================= */
+    .hero {
+      padding: 36px 0 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-sticker {
+      display: inline-block;
+      padding: 6px 16px;
+      background: var(--red);
+      color: var(--white);
+      border: 2px solid var(--white);
+      box-shadow: 4px 4px 0 var(--yellow);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+      margin-bottom: 22px;
+    }
+
+    .hero-title {
+      font-family: var(--font-punk);
+      font-size: clamp(2.1rem, 7.8vw, 4.45rem);
+      line-height: 1.06;
+      text-transform: uppercase;
+      color: var(--white);
+      text-shadow: 5px 5px 0 var(--red), 9px 9px 0 rgba(255, 230, 0, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .hero-title .yel { color: var(--yellow); text-shadow: 5px 5px 0 var(--red); }
+
+    .hero-sub {
+      font-family: var(--font-zine);
+      font-size: clamp(1.25rem, 3.6vw, 1.7rem);
+      color: var(--paper);
+      margin-bottom: 26px;
+      transform: rotate(0.8deg);
+    }
+
+    /* ================= SECTION HEADS ================= */
+    section.block { margin: 56px 0 74px; }
+
+    .sec-head { text-align: center; margin-bottom: 30px; }
+
+    .sec-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--yellow);
+      color: #0b0a0a;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transform: rotate(-1.5deg);
+      margin-bottom: 12px;
+    }
+
+    .sec-title {
+      font-family: var(--font-punk);
+      font-size: clamp(1.5rem, 4.8vw, 2.55rem);
+      line-height: 1.1;
+      text-transform: uppercase;
+      color: var(--white);
+      text-shadow: 4px 4px 0 var(--red);
+    }
+
+    .sec-desc {
+      margin-top: 10px;
+      font-family: var(--font-zine);
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ================= ZINE LETTER (NEWSPAPER / PHOTOCOPIER STYLE) ================= */
+    .zine-sheet {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: clamp(28px, 5vw, 50px);
+      background: var(--paper);
+      color: #161313;
+      border: 4px solid #0b0a0a;
+      box-shadow: 10px 10px 0 var(--red), 18px 18px 0 var(--yellow);
+      transform: rotate(-0.6deg);
+    }
+
+    .zine-sheet .tape.tl { top: -14px; left: 26px; transform: rotate(-12deg); }
+    .zine-sheet .tape.tr { top: -14px; right: 26px; transform: rotate(10deg); }
+
+    .letter-lead {
+      font-family: var(--font-punk);
+      font-size: clamp(1.2rem, 3.3vw, 1.65rem);
+      line-height: 1.25;
+      color: #0b0a0a;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .letter-body {
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+      font-size: clamp(1.02rem, 2.3vw, 1.14rem);
+      line-height: 1.75;
+      font-weight: 500;
+    }
+
+    .hi-red {
+      background: var(--red);
+      color: var(--white);
+      padding: 1px 7px;
+      font-weight: 700;
+    }
+
+    .hi-yel {
+      background: var(--yellow);
+      color: #0b0a0a;
+      padding: 1px 7px;
+      font-weight: 700;
+    }
+
+    .zine-quote {
+      margin-top: 6px;
+      padding: 16px 20px;
+      background: #141111;
+      color: var(--yellow);
+      border-left: 6px solid var(--red);
+      font-family: var(--font-zine);
+      font-size: clamp(1.2rem, 3vw, 1.45rem);
+      line-height: 1.42;
+      transform: rotate(0.7deg);
+    }
+
+    .zine-sign {
+      margin-top: 10px;
+      padding-top: 16px;
+      border-top: 3px dashed #161313;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sign-love {
+      font-family: var(--font-punk);
+      font-size: 0.92rem;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+
+    .sign-stamp {
+      padding: 5px 12px;
+      border: 3px solid #161313;
+      background: var(--yellow);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+    }
+
+    /* ================= ZINE PHOTO WALL ================= */
+    .wall-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      max-width: 820px;
+      margin: 0 auto 34px;
+    }
+
+    @media (max-width: 640px) {
+      .wall-pair { grid-template-columns: 1fr; max-width: 400px; }
+    }
+
+    .wall-single-wide {
+      max-width: 820px;
+      margin: 0 auto 34px;
+    }
+
+    .wall-single-mid {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .polaroid {
+      position: relative;
+      background: var(--paper);
+      padding: 12px 12px 18px;
+      border: 3px solid #0b0a0a;
+      box-shadow: 8px 8px 0 var(--red);
+      cursor: zoom-in;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .polaroid.yel-sh { box-shadow: 8px 8px 0 var(--yellow); }
+    .polaroid.t-l { transform: rotate(-2deg); }
+    .polaroid.t-r { transform: rotate(2deg); }
+    .polaroid.t-s { transform: rotate(-1deg); }
+
+    .polaroid:hover {
+      transform: rotate(0deg) translateY(-5px) scale(1.015);
+      box-shadow: 12px 12px 0 var(--yellow);
+    }
+
+    .polaroid .tape { top: -12px; left: 50%; transform: translateX(-50%) rotate(-3deg); }
+    .polaroid.t-r .tape { transform: translateX(-50%) rotate(4deg); }
+
+    .polaroid img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 2px solid #0b0a0a;
+    }
+
+    .pol-cap {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: #141111;
+      font-family: var(--font-zine);
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .pol-num {
+      padding: 2px 7px;
+      background: #141111;
+      color: var(--yellow);
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    /* ================= CHAT ARCHIVE (PUNK ZINE MESSENGER) ================= */
+    .chat-box {
+      position: relative;
+      max-width: 650px;
+      margin: 0 auto;
+      background: #141111;
+      border: 4px solid var(--yellow);
+      box-shadow: 10px 10px 0 var(--red);
+      overflow: hidden;
+    }
+
+    .chat-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      background: var(--yellow);
+      color: #0b0a0a;
+      border-bottom: 3px solid #0b0a0a;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .chat-thread {
+      padding: clamp(18px, 4vw, 28px) clamp(14px, 3.6vw, 24px) 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      background:
+        radial-gradient(ellipse 80% 55% at 15% 25%, rgba(255, 31, 75, 0.14), transparent 65%),
+        radial-gradient(ellipse 75% 55% at 85% 85%, rgba(255, 230, 0, 0.08), transparent 65%),
+        #121010;
+    }
+
+    .chat-date {
+      align-self: center;
+      padding: 4px 12px;
+      margin-bottom: 4px;
+      background: var(--red);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transform: rotate(-1deg);
+    }
+
+    .msg-group {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: 90%;
+    }
+    .msg-group.incoming { align-self: flex-start; }
+    .msg-group.outgoing { align-self: flex-end; flex-direction: row-reverse; }
+
+    .msg-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--yellow);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .msg-group.outgoing .msg-avatar { border-color: var(--red); }
+    .msg-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    .msg-stack { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .msg-group.outgoing .msg-stack { align-items: flex-end; }
+    .msg-group.incoming .msg-stack { align-items: flex-start; }
+
+    .msg-sender {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--yellow);
+      padding-left: 4px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .msg-bubble {
+      padding: 10px 14px 9px;
+      font-size: clamp(0.94rem, 2.2vw, 1.04rem);
+      line-height: 1.45;
+      color: var(--white);
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 6px 12px;
+      box-shadow: 4px 4px 0 #080707;
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+      transition: opacity 0.48s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .msg-bubble.media {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 8px;
+      max-width: 310px;
+      gap: 7px;
+    }
+
+    .chat-meme-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 2px solid #0b0a0a;
+      cursor: zoom-in;
+    }
+
+    .msg-bubble.has-reply {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .reply-quote {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 3px solid var(--yellow);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 9px;
+      font-size: 0.84em;
+    }
+
+    .reply-mini {
+      width: 28px;
+      height: 28px;
+      object-fit: cover;
+      border: 1px solid var(--yellow);
+      flex-shrink: 0;
+    }
+
+    .reply-author { display: block; font-weight: 700; color: var(--yellow); font-size: 0.92em; }
+    .reply-snippet { color: rgba(255, 252, 245, 0.72); font-size: 0.9em; }
+
+    .msg-group.incoming .msg-bubble {
+      background: #231e1e;
+      border: 2px solid var(--yellow);
+    }
+
+    .msg-group.outgoing .msg-bubble {
+      background: var(--red-dark);
+      border: 2px solid var(--white);
+    }
+
+    .reaction-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 230, 0, 0.16);
+      border: 1.5px solid var(--yellow);
+      font-size: 0.8rem;
+    }
+
+    .d1 { transition-delay: 0.08s; }
+    .d2 { transition-delay: 0.3s; }
+    .d3 { transition-delay: 0.62s; }
+
+    #chat-memory.visible .msg-avatar,
+    #chat-memory.visible .msg-sender,
+    #chat-memory.visible .msg-bubble {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .msg-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(255, 252, 245, 0.68);
+      white-space: nowrap;
+    }
+
+    .msg-checks { width: 14px; height: 11px; color: var(--yellow); }
+
+    .chat-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      border-top: 2px solid #2f2a2a;
+      background: #0e0c0c;
+    }
+
+    .orig-btn {
+      padding: 6px 12px;
+      background: var(--red);
+      border: 2px solid var(--white);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .orig-btn:hover { background: var(--yellow); color: #0b0a0a; border-color: #0b0a0a; }
+
+    /* ================= FINAL SIGNATURE VINYL ALBUM CARD ================= */
+    .vinyl-stage {
+      display: flex;
+      justify-content: center;
+      padding: 18px 0;
+      perspective: 1100px;
+    }
+
+    .vinyl-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      cursor: zoom-in;
+    }
+
+    /* Peeking spinning vinyl disc */
+    .vinyl-disc {
+      position: absolute;
+      top: 50%;
+      right: -74px;
+      width: 240px;
+      height: 240px;
+      margin-top: -120px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #ff1f4b 0 18%, #ffe600 18% 23%, #111 23% 100%),
+        repeating-radial-gradient(circle, #111 0 3px, #1e1c1c 3px 6px);
+      border: 3px solid #0b0a0a;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72);
+      z-index: 1;
+      animation: spinVinyl 7s linear infinite;
+      transition: right 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .vinyl-wrap:hover .vinyl-disc { right: -102px; }
+
+    @media (max-width: 640px) {
+      .vinyl-disc { display: none; }
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .album-sleeve {
+      position: relative;
+      z-index: 3;
+      background: #141111;
+      padding: 12px;
+      border: 4px solid var(--yellow);
+      box-shadow: 10px 10px 0 var(--red);
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+    }
+
+    .album-sleeve img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 2px solid var(--white);
+      filter: contrast(1.06);
+    }
+
+    .parental-sticker {
+      position: absolute;
+      bottom: 54px;
+      left: 20px;
+      padding: 5px 10px;
+      background: var(--white);
+      color: #0b0a0a;
+      border: 2.5px solid #0b0a0a;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.25;
+      transform: rotate(-4deg);
+      box-shadow: 3px 3px 0 var(--red);
+      z-index: 5;
+    }
+
+    .album-cap {
+      padding: 12px 4px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--yellow);
+    }
+
+    /* ================= PUNK AMP / VOLUME 11 INTERACTIVE ================= */
+    .amp-box {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 28px 24px 26px;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 4px),
+        #161313;
+      border: 4px solid var(--yellow);
+      box-shadow: 10px 10px 0 var(--red);
+      text-align: center;
+    }
+
+    .eq-bars {
+      height: 82px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px auto 20px;
+      max-width: 380px;
+      padding: 10px 14px;
+      background: #0b0a0a;
+      border: 2px solid #3a3434;
+    }
+
+    .eq-bar {
+      flex: 1;
+      height: 30%;
+      background: linear-gradient(180deg, var(--red) 0%, var(--yellow) 60%, #ffffff 100%);
+      transition: height 0.14s ease;
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--yellow);
+      text-transform: uppercase;
+    }
+
+    .vol-slider {
+      width: min(56vw, 240px);
+      accent-color: var(--red);
+      cursor: pointer;
+    }
+
+    .amp-log {
+      margin-top: 16px;
+      min-height: 28px;
+      font-family: var(--font-zine);
+      font-size: 1.18rem;
+      color: var(--paper);
+    }
+
+    /* ================= FOOTER ================= */
+    footer.footer {
+      text-align: center;
+      padding-top: 26px;
+      border-top: 3px dashed rgba(255, 230, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-title {
+      font-family: var(--font-punk);
+      font-size: clamp(1.2rem, 3.8vw, 1.7rem);
+      color: var(--yellow);
+      text-shadow: 3px 3px 0 var(--red);
+      text-transform: uppercase;
+    }
+
+    .footer-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ================= LIGHTBOX ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(8, 7, 7, 0.94);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      cursor: zoom-out;
+    }
+    .lightbox.open { opacity: 1; visibility: visible; }
+    .lightbox img {
+      max-width: min(94vw, 960px);
+      max-height: 88dvh;
+      width: auto;
+      height: auto;
+      border: 4px solid var(--yellow);
+      box-shadow: 10px 10px 0 var(--red);
+      cursor: default;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--yellow);
+      background: var(--red);
+      color: var(--white);
+      font-family: var(--font-punk);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    @media (max-width: 520px) {
+      .page-shell { padding: 0 12px 54px; }
+      .zine-sheet { box-shadow: 7px 7px 0 var(--red), 12px 12px 0 var(--yellow); }
+      .polaroid { box-shadow: 6px 6px 0 var(--red); }
+      .album-sleeve { box-shadow: 7px 7px 0 var(--red); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    /* ================= MUSIC MINI-PLAYER ================= */
+    .music-dock {
+      position: fixed;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 55;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 12px 7px 8px;
+      background: #141111;
+      border: 2.5px solid var(--yellow);
+      box-shadow: 5px 5px 0 var(--red);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    body.entered .music-dock { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .music-toggle {
+      width: 32px;
+      height: 32px;
+      border: 2px solid #0b0a0a;
+      background: var(--yellow);
+      color: #0b0a0a;
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .music-eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 14px; width: 15px; }
+    .music-eq i { display: block; width: 3px; height: 35%; background: var(--red); }
+    .music-dock.playing .music-eq i:nth-child(1) { animation: mEq 0.65s ease-in-out infinite alternate; }
+    .music-dock.playing .music-eq i:nth-child(2) { animation: mEq 0.5s ease-in-out 0.12s infinite alternate; }
+    .music-dock.playing .music-eq i:nth-child(3) { animation: mEq 0.72s ease-in-out 0.25s infinite alternate; }
+    @keyframes mEq { from { height: 22%; } to { height: 100%; } }
+    .music-vol { width: 68px; accent-color: #ff1f4b; cursor: pointer; }
+  </style>
+</head>
+<body class="locked">
+  <div class="halftone-bg" aria-hidden="true"></div>
+  <canvas id="riot-canvas" aria-hidden="true"></canvas>
+
+  <!-- ================= BACKGROUND MUSIC (starts at chorus 00:40) ================= -->
+  <audio id="bg-music" src="./music.mp3" loop preload="metadata"></audio>
+
+  <div class="music-dock" id="music-dock" aria-label="Управление музыкой">
+    <button class="music-toggle" id="music-toggle" type="button" title="Пауза / Воспроизведение">&#10074;&#10074;</button>
+    <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    <input class="music-vol" id="music-vol" type="range" min="0" max="100" value="24" aria-label="Громкость музыки" />
+  </div>
+
+  <!-- ================= INTRO: GIG TICKET ================= -->
+  <div class="intro-gate" id="intro-gate" role="dialog" aria-label="Вход на панк-концерт для Стёпы">
+    <div class="ticket-box">
+      <svg class="punk-bolt" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <polygon points="46,4 14,44 38,44 30,76 66,34 42,34" fill="#ffe600" stroke="#0b0a0a" stroke-width="4" stroke-linejoin="round" />
+      </svg>
+
+      <div class="intro-stamp">БИЛЕТ №06 &bull; ВХОД СВОБОДНЫЙ</div>
+      <h1 class="intro-title">СТЁПА &bull; 2027</h1>
+      <p class="intro-sub">
+        Главный концерт года: панк-рок, полная свобода, лапша из Сушивока и один легендарный стаканчик из Бургер Кинга.
+      </p>
+      <button class="slam-btn" id="enter-btn" type="button">
+        <span>&#9889; Влететь в слэм</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= MAIN PAGE ================= -->
+  <div class="page-shell">
+    <div class="top-bar">
+      <div class="top-tag">СТЁПА &bull; LIVE 2027</div>
+      <button class="top-riot-btn" id="top-riot-btn" type="button">Дать жару &#9889;</button>
+    </div>
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-sticker">&#9733; Панк-рок &bull; Свобода &bull; Кайф &#9733;</div>
+      <h1 class="hero-title">
+        С Новым<br />
+        <span class="yel">2027</span> годом,<br />
+        Стёпа!
+      </h1>
+      <p class="hero-sub">
+        Жёстко, громко, по-настоящему — как мы умеем!
+      </p>
+    </header>
+
+    <!-- MARQUEE -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track">
+        <span>&#9733; EVIL WEST</span>
+        <span>&#9733; СУШИВОК</span>
+        <span>&#9733; СТАКАНЧИК ИЗ BK</span>
+        <span>&#9733; BIKERS MEAT</span>
+        <span>&#9733; ЧЕЛОВЕК-СКЕЛЕТ</span>
+        <span>&#9733; УРОВЕНЬ БОЖЕНЬКИ</span>
+        <span>&#9733; ПАНК НЕ УМРЁТ</span>
+        <span>&#9733; 2027</span>
+        <span>&#9733; EVIL WEST</span>
+        <span>&#9733; СУШИВОК</span>
+        <span>&#9733; СТАКАНЧИК ИЗ BK</span>
+        <span>&#9733; BIKERS MEAT</span>
+        <span>&#9733; ЧЕЛОВЕК-СКЕЛЕТ</span>
+        <span>&#9733; УРОВЕНЬ БОЖЕНЬКИ</span>
+        <span>&#9733; ПАНК НЕ УМРЁТ</span>
+        <span>&#9733; 2027</span>
+      </div>
+    </div>
+
+    <!-- ZINE LETTER -->
+    <section id="letter" class="block reveal">
+      <div class="sec-head">
+        <span class="sec-badge">// Манифест 2027</span>
+        <h2 class="sec-title">Записка дружищу</h2>
+      </div>
+
+      <article class="zine-sheet">
+        <span class="tape tl" aria-hidden="true"></span>
+        <span class="tape tr white" aria-hidden="true"></span>
+
+        <p class="letter-lead">Ну вот, дружище, наш 2026 год подходит к концу!</p>
+
+        <div class="letter-body">
+          <p>
+            Помнишь, как мы рубились в <span class="hi-yel">Evil West</span>? Вместе страдали
+            полной хуйнёй, бегали в <span class="hi-red">Сушивок</span> за этой самой лапшой и
+            неслись сломя голову, чтобы успеть на пары…
+          </p>
+
+          <p>
+            Ах да — ещё покупали один стаканчик в <strong>Бургер Кинге</strong>, чтобы бесконечно
+            и бесплатно пить. Это было прекрасно!
+          </p>
+
+          <p>
+            А как мы разрабатывали <span class="hi-yel">Bikers Meat</span>? Это же вообще
+            <strong>уровень Боженьки!</strong> А как фоткались с
+            <span class="hi-red">человеком-скелетом</span> у «Роспечати»? А что ты устроил на мой
+            день рождения — помнишь? <strong>&gt;:(</strong>
+          </p>
+
+          <div class="zine-quote">
+            Это прекрасные времена — настолько крутые, чтобы вспоминать их всю свою жизнь.
+            Держи курс на свободу, громкий музон и чистый кайф!
+          </div>
+
+          <div class="zine-sign">
+            <span class="sign-love">Я тебя обожаю, брат! &#9829;</span>
+            <span class="sign-stamp">2026 &rarr; 2027 &bull; Уровень Боженьки</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ZINE PHOTO WALL -->
+    <section id="photos" class="block reveal">
+      <div class="sec-head">
+        <span class="sec-badge">// Хроники угара</span>
+        <h2 class="sec-title">Доска лучших кадров</h2>
+        <p class="sec-desc">Нажимай на любую фотку, чтобы открыть во весь экран!</p>
+      </div>
+
+      <div class="wall-pair">
+        <figure class="polaroid t-l zoomable" data-src="./stepa-aviator.jpg" data-alt="Стёпа — пилот в коже и ушанке">
+          <span class="tape" aria-hidden="true"></span>
+          <img src="./stepa-aviator.jpg" alt="Стёпа в кожаной куртке и ушанке" />
+          <figcaption class="pol-cap">
+            <span>Пилот-бунтарь</span>
+            <span class="pol-num">#01</span>
+          </figcaption>
+        </figure>
+
+        <figure class="polaroid t-r yel-sh zoomable" data-src="./stepa-medieval.jpg" data-alt="Рыцарь в бахилах">
+          <span class="tape red" aria-hidden="true"></span>
+          <img src="./stepa-medieval.jpg" alt="Стёпа в образе рыцаря и бахилах" />
+          <figcaption class="pol-cap">
+            <span>Рыцарь в бахилах</span>
+            <span class="pol-num">#02</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="wall-single-wide">
+        <figure class="polaroid t-s yel-sh zoomable" data-src="./stepa-balloons.jpg" data-alt="Ты зая / Мне страшно...">
+          <span class="tape white" aria-hidden="true"></span>
+          <img src="./stepa-balloons.jpg" alt="Два друга с надписями Ты зая и Мне страшно и шариками" />
+          <figcaption class="pol-cap">
+            <span>«Ты зая» &amp; «Мне страшно...»</span>
+            <span class="pol-num">#03</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="wall-single-mid">
+        <figure class="polaroid t-r zoomable" data-src="./stepa-skeleton.jpg" data-alt="С человеком-скелетом у Роспечати">
+          <span class="tape" aria-hidden="true"></span>
+          <img src="./stepa-skeleton.jpg" alt="Фото с человеком-скелетом у Роспечати" />
+          <figcaption class="pol-cap">
+            <span>Человек-скелет у Роспечати</span>
+            <span class="pol-num">#04</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- CHAT ARCHIVE MEMORY -->
+    <section id="chat-memory" class="block reveal">
+      <div class="sec-head">
+        <span class="sec-badge">// Архив переписки</span>
+        <h2 class="sec-title">Золотая классика чата</h2>
+        <p class="sec-desc">Когда «Познакомимся?» вышло на новый уровень абсурда.</p>
+      </div>
+
+      <div class="chat-box">
+        <div class="chat-bar">
+          <span>&#9733; РЫБА ФУГО // 10:49</span>
+          <span>СОХРАНЕНО</span>
+        </div>
+
+        <div class="chat-thread" role="log" aria-label="Архив переписки со Стёпой">
+          <div class="chat-date">Утренний разнос &bull; 10:49</div>
+
+          <div class="msg-group incoming">
+            <div class="msg-avatar d2">
+              <img src="./avatar-stepa.png" alt="Аватар Стёпы" />
+            </div>
+            <div class="msg-stack">
+              <span class="msg-sender d1">Рыба фуго</span>
+              <div class="msg-bubble d1">
+                <span>Ахаххахах</span>
+                <span class="msg-meta">10:49</span>
+              </div>
+              <div class="msg-bubble media d2">
+                <img class="chat-meme-img" id="chat-meme-img" src="./meme-chat.png" alt="Мем из переписки со Стёпой" />
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 2px;">
+                  <span class="reaction-pill">&#128293; 1</span>
+                  <span class="msg-meta">10:49</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-group outgoing">
+            <div class="msg-avatar d3">
+              <img src="./avatar-me.png" alt="Аватар отправителя" />
+            </div>
+            <div class="msg-stack">
+              <div class="msg-bubble has-reply d3">
+                <div class="reply-quote">
+                  <img class="reply-mini" src="./meme-chat.png" alt="" />
+                  <div>
+                    <span class="reply-author">Рыба фуго</span>
+                    <span class="reply-snippet">Фотография</span>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: flex-end; gap: 10px;">
+                  <span>ПХАЗАЗАЗАЗА</span>
+                  <span class="msg-meta">
+                    <span>10:49</span>
+                    <svg class="msg-checks" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M1 6l3 3 6-7" /><path d="M6.5 6l3 3L15 2" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-foot">
+          <span style="font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase;">Скрин из вечной коллекции</span>
+          <button class="orig-btn" id="open-chat-orig" type="button">Оригинал скрина &#8599;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL SIGNATURE ALBUM CARD -->
+    <section id="signature" class="block reveal">
+      <div class="sec-head">
+        <span class="sec-badge">// Финальный сингл</span>
+        <h2 class="sec-title">Сигнатурная обложка</h2>
+        <p class="sec-desc">Тот самый кадр, который обязан стоять на обложке рок-альбома.</p>
+      </div>
+
+      <div class="vinyl-stage">
+        <div class="vinyl-wrap" id="vinyl-wrap" data-src="./stepa-rockstar.jpg" data-alt="Сигнатурная обложка — Стёпа">
+          <div class="vinyl-disc" aria-hidden="true"></div>
+          <figure class="album-sleeve" id="album-sleeve">
+            <span class="parental-sticker">Parental Advisory<br />Чистый кайф</span>
+            <img src="./stepa-rockstar.jpg" alt="Сигнатурное фото Стёпы" />
+            <figcaption class="album-cap">
+              <span>&#9733; SIDE A: STEPA_2027.LP</span>
+              <span>ЗУМ &#8599;</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE PUNK AMP -->
+    <section id="amp" class="block reveal">
+      <div class="sec-head">
+        <span class="sec-badge">// Проверка звука</span>
+        <h2 class="sec-title">Усилитель кайфа</h2>
+      </div>
+
+      <div class="amp-box">
+        <div class="eq-bars" id="eq-bars" aria-hidden="true">
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+        </div>
+
+        <div class="vol-row">
+          <span>VOL</span>
+          <input class="vol-slider" id="vol-slider" type="range" min="1" max="11" value="8" aria-label="Громкость кайфа" />
+          <span id="vol-num">8 / 11</span>
+        </div>
+
+        <button class="slam-btn" id="rock-btn" type="button">&#129304; Врубить на максимум</button>
+        <div class="amp-log" id="amp-log" aria-live="polite">
+          Крути до 11 и жми кнопку — проверим, выдержат ли колонки!
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer reveal">
+      <div class="footer-title">Панк не умрёт! С Новым 2027 годом, Стёпа!</div>
+      <div class="footer-note">Evil West &bull; Сушивок &bull; Бургер Кинг &bull; Bikers Meat &bull; Я тебя обожаю</div>
+    </footer>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фото">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Закрыть">&times;</button>
+    <img id="lightbox-img" src="./stepa-rockstar.jpg" alt="Фото" />
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const CHORUS_START = 39.6;
+      const DEFAULT_VOL = 0.24;
+      const musicAudio = document.getElementById("bg-music");
+      const musicDock = document.getElementById("music-dock");
+      const musicToggle = document.getElementById("music-toggle");
+      const musicVol = document.getElementById("music-vol");
+      let musicSeeked = false;
+      let fadeTimer = null;
+
+      function setMusicUI(playing) {
+        if (!musicDock || !musicToggle) return;
+        musicDock.classList.toggle("playing", playing);
+        musicToggle.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
+      }
+
+      function fadeInMusic(target) {
+        clearInterval(fadeTimer);
+        if (!musicAudio) return;
+        musicAudio.volume = Math.min(target, 0.03);
+        fadeTimer = setInterval(() => {
+          if (musicAudio.paused) { clearInterval(fadeTimer); return; }
+          const next = musicAudio.volume + 0.024;
+          if (next >= target) { musicAudio.volume = target; clearInterval(fadeTimer); }
+          else { musicAudio.volume = next; }
+        }, 70);
+      }
+
+      function ensureChorusSeek() {
+        if (musicSeeked || !musicAudio) return;
+        if (musicAudio.readyState >= 1) {
+          try { musicAudio.currentTime = CHORUS_START; musicSeeked = true; } catch (e) {}
+        }
+      }
+
+      function startMusicHook() {
+        if (!musicAudio) return;
+        const target = Number(musicVol ? musicVol.value : 24) / 100;
+        if (!musicSeeked) {
+          if (musicAudio.readyState >= 1) ensureChorusSeek();
+          else musicAudio.addEventListener("loadedmetadata", ensureChorusSeek, { once: true });
+        }
+        const playPromise = musicAudio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise.then(() => {
+            if (!musicSeeked) {
+              setTimeout(() => { if (!musicSeeked && musicAudio.readyState >= 1) ensureChorusSeek(); }, 120);
+            }
+            fadeInMusic(target > 0 ? target : DEFAULT_VOL);
+            setMusicUI(true);
+          }).catch(() => setMusicUI(false));
+        } else {
+          fadeInMusic(target);
+          setMusicUI(true);
+        }
+      }
+
+      if (musicToggle && musicAudio) {
+        musicToggle.addEventListener("click", () => {
+          if (musicAudio.paused) {
+            const p = musicAudio.play();
+            if (p && typeof p.then === "function") p.then(() => setMusicUI(true)).catch(() => setMusicUI(false));
+            else setMusicUI(true);
+          } else {
+            clearInterval(fadeTimer);
+            musicAudio.pause();
+            setMusicUI(false);
+          }
+        });
+      }
+      if (musicVol && musicAudio) {
+        musicVol.addEventListener("input", () => {
+          clearInterval(fadeTimer);
+          musicAudio.volume = Number(musicVol.value) / 100;
+        });
+      }
+
+      /* Riot spray-paint sparks & floating specks */
+      const canvas = document.getElementById("riot-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0, height = 0, dpr = 1;
+      const specks = [];
+      const sparks = [];
+      const palette = ["#ffe600", "#ff1f4b", "#fffcf5", "#ff7a00"];
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initSpecks() {
+        specks.length = 0;
+        const count = width < 600 ? 30 : 48;
+        for (let i = 0; i < count; i++) {
+          specks.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1.2 + Math.random() * 2.5,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: -0.35 - Math.random() * 0.65,
+            col: i % 3 === 0 ? "#ffe600" : i % 3 === 1 ? "#ff1f4b" : "#fffcf5",
+            alpha: 0.16 + Math.random() * 0.36
+          });
+        }
+      }
+
+      function riotBurst(ox, oy, count = 46) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 3 + Math.random() * 9.5;
+          sparks.push({
+            x: ox, y: oy,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 2.6,
+            size: 3 + Math.random() * 5,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.3,
+            col: palette[Math.floor(Math.random() * palette.length)],
+            life: 1,
+            decay: 0.015 + Math.random() * 0.018
+          });
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < specks.length; i++) {
+          const p = specks[i];
+          p.x += p.vx; p.y += p.vy;
+          if (p.y < -12) { p.y = height + 12; p.x = Math.random() * width; }
+          if (p.x < -12) p.x = width + 12;
+          if (p.x > width + 12) p.x = -12;
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.col;
+          ctx.fillRect(p.x, p.y, p.r * 1.4, p.r * 1.4);
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx; s.y += s.vy; s.vy += 0.16; s.rot += s.vr; s.life -= s.decay;
+          if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.rot);
+          ctx.globalAlpha = Math.max(0, s.life);
+          ctx.fillStyle = s.col;
+          ctx.fillRect(-s.size / 2, -s.size / 2, s.size, s.size * 0.7);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(loop);
+      }
+
+      resizeCanvas(); initSpecks(); loop();
+      window.addEventListener("resize", () => { resizeCanvas(); initSpecks(); });
+
+      /* Intro gate */
+      const introGate = document.getElementById("intro-gate");
+      const enterBtn = document.getElementById("enter-btn");
+      enterBtn.addEventListener("click", () => {
+        startMusicHook();
+        const r = enterBtn.getBoundingClientRect();
+        riotBurst(r.left + r.width / 2, r.top + r.height / 2, 58);
+        introGate.classList.add("hidden");
+        setTimeout(() => {
+          document.body.classList.remove("locked");
+          document.body.classList.add("entered");
+          window.scrollTo(0, 0);
+          observeReveals();
+        }, 280);
+      });
+
+      function observeReveals() {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+        document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+      }
+
+      /* Lightbox + vinyl sleeve 3D tilt */
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxClose = document.getElementById("lightbox-close");
+      function openLightbox(src, alt) {
+        lightboxImg.src = src; lightboxImg.alt = alt || "Фото"; lightbox.classList.add("open");
+      }
+      function closeLightbox() { lightbox.classList.remove("open"); }
+
+      document.querySelectorAll(".zoomable, #vinyl-wrap").forEach((el) => {
+        el.addEventListener("click", () => openLightbox(el.dataset.src, el.dataset.alt));
+      });
+      document.getElementById("chat-meme-img").addEventListener("click", () => openLightbox("./meme-chat.png", "Мем из переписки"));
+      document.getElementById("open-chat-orig").addEventListener("click", () => openLightbox("./chat-memory.jpg", "Оригинал скриншота переписки"));
+      lightboxClose.addEventListener("click", (e) => { e.stopPropagation(); closeLightbox(); });
+      lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+
+      const albumSleeve = document.getElementById("album-sleeve");
+      const vinylWrap = document.getElementById("vinyl-wrap");
+      if (vinylWrap && !window.matchMedia("(pointer: coarse)").matches) {
+        vinylWrap.addEventListener("pointermove", (e) => {
+          const rect = vinylWrap.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          albumSleeve.style.transform = `rotateX(${((0.5 - y) * 12).toFixed(2)}deg) rotateY(${((x - 0.5) * 12).toFixed(2)}deg)`;
+        });
+        vinylWrap.addEventListener("pointerleave", () => {
+          albumSleeve.style.transform = "rotateX(0deg) rotateY(0deg)";
+        });
+      }
+
+      /* Punk Amplifier EQ + Riot Shake */
+      const eqBars = document.querySelectorAll(".eq-bar");
+      const volSlider = document.getElementById("vol-slider");
+      const volNum = document.getElementById("vol-num");
+      const ampLog = document.getElementById("amp-log");
+
+      const hypeLines = [
+        "Bikers Meat официально признан уровнем Боженьки!",
+        "Бургер Кинг в шоке: стаканчик снова в деле!",
+        "Успели на пару после Сушивока — чистая магия!",
+        "Человек-скелет одобряет этот разнос на 2027-й!",
+        "Я тебя обожаю, бро! С Новым годом!!"
+      ];
+      let hypeIdx = 0;
+
+      setInterval(() => {
+        const vol = Number(volSlider.value);
+        eqBars.forEach((b) => {
+          const h = Math.min(100, Math.max(12, Math.round((Math.random() * 0.78 + 0.22) * (vol / 11) * 100)));
+          b.style.height = `${h}%`;
+        });
+      }, 160);
+
+      volSlider.addEventListener("input", () => {
+        volNum.textContent = `${volSlider.value} / 11`;
+      });
+
+      function fireRiot(btn) {
+        volSlider.value = 11;
+        volNum.textContent = "11 / 11";
+        document.body.classList.remove("slam-shake");
+        void document.body.offsetWidth;
+        document.body.classList.add("slam-shake");
+        const r = btn.getBoundingClientRect();
+        riotBurst(r.left + r.width / 2, r.top + r.height / 2, 64);
+        riotBurst(width * 0.22, height * 0.36, 36);
+        riotBurst(width * 0.78, height * 0.42, 36);
+        ampLog.textContent = hypeLines[hypeIdx % hypeLines.length];
+        hypeIdx += 1;
+      }
+
+      document.getElementById("rock-btn").addEventListener("click", (e) => fireRiot(e.currentTarget));
+      document.getElementById("top-riot-btn").addEventListener("click", (e) => fireRiot(e.currentTarget));
+    })();
+  </script>
+</body>
+</html>
