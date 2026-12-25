@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1310" />
+  <title>Дарине — С Новым 2027 годом ✦</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Onest:wght@300;400;500;600;700&family=Philosopher:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-void: #09100e;
+      --bg-forest: #0f1b17;
+      --bg-card: rgba(15, 24, 21, 0.78);
+      --bg-card-deep: rgba(10, 17, 15, 0.88);
+      --gold: #e8be6c;
+      --gold-bright: #fae0a2;
+      --gold-border: rgba(232, 190, 108, 0.34);
+      --cult-red: #e63946;
+      --cult-glow: rgba(230, 57, 70, 0.35);
+      --val-mint: #3ce3b5;
+      --val-teal: #1d9a7b;
+      --parchment: #f6efe2;
+      --text-soft: #d9d0be;
+      --text-muted: #98a299;
+
+      --font-display: "Philosopher", Georgia, serif;
+      --font-roman: "Cinzel", "Philosopher", Georgia, serif;
+      --font-body: "Onest", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-void);
+      color: var(--parchment);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 85% 55% at 50% -8%, rgba(232, 190, 108, 0.16), transparent 64%),
+        radial-gradient(ellipse 60% 50% at 10% 34%, rgba(60, 227, 181, 0.10), transparent 65%),
+        radial-gradient(ellipse 62% 48% at 90% 62%, rgba(230, 57, 70, 0.12), transparent 66%),
+        linear-gradient(180deg, #09100e 0%, #0f1a16 48%, #09100e 100%);
+      position: relative;
+    }
+
+    body.locked {
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    /* Enchanted fireflies & rune sparks canvas */
+    #magic-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Subtle enchanted diamond lattice */
+    .rune-mist {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image:
+        linear-gradient(45deg, rgba(232, 190, 108, 0.6) 1px, transparent 1px),
+        linear-gradient(-45deg, rgba(232, 190, 108, 0.6) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* ================= INTRO: D20 & RED CROWN GRIMOIRE GATE ================= */
+    .intro-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 65% 58% at 50% 44%, rgba(24, 38, 32, 0.72), rgba(7, 12, 10, 0.96) 76%);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      transition:
+        opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.85s ease,
+        visibility 0.85s ease;
+    }
+
+    .intro-gate.hidden {
+      opacity: 0;
+      transform: scale(1.12);
+      filter: blur(12px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-corner {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-color: rgba(232, 190, 108, 0.35);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .intro-corner.tl { top: 20px; left: 20px; border-width: 1.5px 0 0 1.5px; }
+    .intro-corner.tr { top: 20px; right: 20px; border-width: 1.5px 1.5px 0 0; }
+    .intro-corner.bl { bottom: 20px; left: 20px; border-width: 0 0 1.5px 1.5px; }
+    .intro-corner.br { bottom: 20px; right: 20px; border-width: 0 1.5px 1.5px 0; }
+
+    .d20-emblem {
+      width: clamp(124px, 32vw, 162px);
+      height: clamp(124px, 32vw, 162px);
+      margin-bottom: 24px;
+      filter: drop-shadow(0 0 28px rgba(232, 190, 108, 0.35));
+      animation: floatRune 5.5s ease-in-out infinite;
+    }
+
+    @keyframes floatRune {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .spin-rune {
+      transform-origin: center;
+      animation: slowTurn 28s linear infinite;
+    }
+
+    @keyframes slowTurn {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .intro-eyebrow {
+      font-family: var(--font-roman);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .intro-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.3rem, 7.6vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1.06;
+      background: linear-gradient(135deg, #fff8eb 10%, #f5d38c 52%, #e63946 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .intro-sub {
+      color: var(--text-soft);
+      font-size: clamp(0.95rem, 2.5vw, 1.08rem);
+      max-width: 400px;
+      line-height: 1.58;
+      margin-bottom: 32px;
+    }
+
+    .enter-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 16px 34px;
+      min-height: 54px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(250, 224, 162, 0.72);
+      background: linear-gradient(135deg, rgba(168, 36, 48, 0.85), rgba(145, 98, 28, 0.86));
+      color: #fffaf0;
+      font-family: var(--font-roman);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 26px rgba(232, 190, 108, 0.28);
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .enter-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 16px 50px rgba(230, 57, 70, 0.35), 0 0 36px rgba(232, 190, 108, 0.42);
+    }
+
+    .enter-btn:active { transform: scale(0.98); }
+
+    /* ================= MAIN PAGE ================= */
+    .page-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 18px 72px;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 1s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.entered .page-shell {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 0 10px;
+      pointer-events: none;
+    }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(11, 18, 15, 0.78);
+      border: 1px solid var(--gold-border);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      pointer-events: auto;
+    }
+
+    .dot-mint {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--val-mint);
+      box-shadow: 0 0 9px var(--val-mint);
+    }
+
+    .dot-red {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cult-red);
+      box-shadow: 0 0 9px var(--cult-red);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      filter: blur(5px);
+      transition:
+        opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* ================= HERO ================= */
+    .hero {
+      min-height: calc(100dvh - 76px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 0 46px;
+      position: relative;
+    }
+
+    .hero-rune-bg {
+      position: absolute;
+      width: min(86vw, 520px);
+      height: min(86vw, 520px);
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(20, 32, 27, 0.72);
+      border: 1px solid rgba(232, 190, 108, 0.38);
+      font-family: var(--font-roman);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 22px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 8.2vw, 4.7rem);
+      font-weight: 700;
+      line-height: 1.04;
+      margin-bottom: 18px;
+      background: linear-gradient(120deg, #fff8eb 0%, #f5d38c 38%, #ffd1a3 66%, #e63946 100%);
+      background-size: 210% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldFlow 8s ease-in-out infinite;
+      filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.55));
+    }
+
+    @keyframes goldFlow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.7vw, 1.24rem);
+      color: var(--text-soft);
+      max-width: 560px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 42px;
+    }
+
+    .lore-tag {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 190, 108, 0.3);
+      background: rgba(15, 24, 21, 0.72);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .lore-tag.red {
+      border-color: rgba(230, 57, 70, 0.45);
+      color: #ffb3b8;
+    }
+
+    .lore-tag.mint {
+      border-color: rgba(60, 227, 181, 0.42);
+      color: #9ff7de;
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-family: var(--font-roman);
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      transition: color 0.25s ease;
+    }
+
+    .scroll-cue:hover { color: var(--gold); }
+
+    .scroll-sword {
+      width: 1px;
+      height: 46px;
+      background: linear-gradient(180deg, var(--gold), transparent);
+    }
+
+    /* ================= SECTIONS ================= */
+    section.block {
+      margin: 60px 0 80px;
+    }
+
+    .sec-head {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .sec-eyebrow {
+      display: inline-block;
+      font-family: var(--font-roman);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 9px;
+    }
+
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 5.2vw, 2.75rem);
+      font-weight: 700;
+      color: #fff8eb;
+      line-height: 1.1;
+    }
+
+    .sec-desc {
+      margin-top: 10px;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.55;
+    }
+
+    /* ================= GRIMOIRE LETTER CARD ================= */
+    .grimoire-card {
+      position: relative;
+      max-width: 780px;
+      margin: 0 auto;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(160deg, rgba(20, 32, 27, 0.84), rgba(10, 16, 14, 0.9));
+      border: 1px solid var(--gold-border);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow:
+        0 26px 84px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(250, 224, 162, 0.14);
+      overflow: hidden;
+    }
+
+    .grimoire-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 22px;
+      border-bottom: 1px solid rgba(232, 190, 108, 0.2);
+      background: rgba(8, 13, 11, 0.56);
+      font-family: var(--font-roman);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .letter-body {
+      padding: clamp(26px, 5vw, 48px);
+      display: flex;
+      flex-direction: column;
+      gap: 19px;
+      font-size: clamp(1rem, 2.3vw, 1.11rem);
+      line-height: 1.82;
+      color: #f3ecdf;
+    }
+
+    .letter-salutation {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 3.8vw, 1.95rem);
+      font-weight: 700;
+      color: var(--gold-bright);
+      line-height: 1.25;
+    }
+
+    .letter-body strong {
+      color: #ffe0a3;
+      font-weight: 600;
+    }
+
+    .thanks-banner {
+      padding: 18px 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(60, 227, 181, 0.36);
+      background: linear-gradient(120deg, rgba(29, 154, 123, 0.16), rgba(232, 190, 108, 0.1));
+      color: #e6fff7;
+      font-size: 1.02rem;
+      line-height: 1.65;
+    }
+
+    .thanks-banner strong {
+      color: var(--val-mint);
+    }
+
+    .letter-sign {
+      margin-top: 6px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(232, 190, 108, 0.24);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sign-quote {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.14rem;
+      color: var(--gold-bright);
+    }
+
+    .wax-seal {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(230, 57, 70, 0.18);
+      border: 1px solid rgba(230, 57, 70, 0.5);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffb8bd;
+    }
+
+    /* ================= PARTY ROSTER (Cult of the Lamb + Valorant) ================= */
+    .party-group-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 26px auto 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .party-group-label.cult { color: #ff9fa6; }
+    .party-group-label.val { color: #8af7d9; }
+
+    .party-group-label::before,
+    .party-group-label::after {
+      content: "";
+      width: 48px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.35;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .roster-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 500px) {
+      .roster-grid {
+        grid-template-columns: 1fr;
+        max-width: 340px;
+        margin: 0 auto;
+      }
+    }
+
+    .char-card {
+      position: relative;
+      padding: 20px 16px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(160deg, rgba(18, 28, 25, 0.85), rgba(10, 16, 14, 0.92));
+      border: 1px solid rgba(232, 190, 108, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .char-card.cult-theme {
+      border-color: rgba(230, 57, 70, 0.32);
+      background: linear-gradient(165deg, rgba(36, 16, 20, 0.82), rgba(12, 14, 15, 0.92));
+    }
+
+    .char-card.val-theme {
+      border-color: rgba(60, 227, 181, 0.3);
+      background: linear-gradient(165deg, rgba(14, 34, 31, 0.82), rgba(10, 17, 18, 0.92));
+    }
+
+    .char-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .char-card.cult-theme:hover {
+      border-color: rgba(230, 57, 70, 0.72);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 28px rgba(230, 57, 70, 0.22);
+    }
+
+    .char-card.val-theme:hover {
+      border-color: rgba(60, 227, 181, 0.72);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 28px rgba(60, 227, 181, 0.2);
+    }
+
+    .char-art {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.45));
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      padding: 10px;
+    }
+
+    .cult-theme .char-art {
+      border-color: rgba(230, 57, 70, 0.48);
+      box-shadow: inset 0 0 22px rgba(230, 57, 70, 0.18);
+    }
+
+    .val-theme .char-art {
+      border-color: rgba(60, 227, 181, 0.46);
+      box-shadow: inset 0 0 22px rgba(60, 227, 181, 0.18);
+    }
+
+    .char-art svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .char-name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff8ec;
+    }
+
+    .char-role {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .cult-theme .char-role {
+      color: #ffb3b8;
+      background: rgba(230, 57, 70, 0.16);
+      border: 1px solid rgba(230, 57, 70, 0.36);
+    }
+
+    .val-theme .char-role {
+      color: #9ff7de;
+      background: rgba(60, 227, 181, 0.14);
+      border: 1px solid rgba(60, 227, 181, 0.36);
+    }
+
+    .char-desc {
+      font-size: 0.88rem;
+      line-height: 1.48;
+      color: var(--text-soft);
+    }
+
+    /* ================= OHMA TOKITA ARENA SCROLL ================= */
+    .arena-wrap {
+      display: flex;
+      justify-content: center;
+      perspective: 1100px;
+    }
+
+    .arena-card {
+      position: relative;
+      width: 100%;
+      max-width: 660px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(155deg, rgba(56, 20, 18, 0.88), rgba(18, 12, 10, 0.94));
+      border: 1.5px solid rgba(232, 190, 108, 0.5);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.7),
+        0 0 60px rgba(230, 57, 70, 0.2),
+        0 0 90px rgba(217, 130, 43, 0.14);
+      cursor: zoom-in;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out, box-shadow 0.3s ease;
+    }
+
+    .arena-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #120908;
+      border: 1px solid rgba(250, 224, 162, 0.24);
+    }
+
+    .arena-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: transform 0.55s ease;
+    }
+
+    .arena-card:hover .arena-frame img {
+      transform: scale(1.022);
+    }
+
+    .arena-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 232, 186, 0.24) 0%,
+        rgba(230, 57, 70, 0.14) 26%,
+        transparent 58%
+      );
+      mix-blend-mode: screen;
+      transition: opacity 0.3s ease;
+    }
+
+    .arena-card:hover .arena-sheen { opacity: 1; }
+
+    .arena-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 13px 6px 2px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    /* ================= CHAT ARCHIVE ================= */
+    .chat-card {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .chat-thread {
+      padding: clamp(20px, 4vw, 30px) clamp(14px, 3.6vw, 24px) 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      background:
+        radial-gradient(ellipse 80% 55% at 12% 18%, rgba(232, 190, 108, 0.08), transparent 65%),
+        radial-gradient(ellipse 75% 55% at 88% 82%, rgba(60, 227, 181, 0.09), transparent 65%);
+    }
+
+    .chat-date-pill {
+      align-self: center;
+      padding: 5px 14px;
+      margin-bottom: 6px;
+      border-radius: 999px;
+      background: rgba(11, 18, 15, 0.8);
+      border: 1px solid rgba(232, 190, 108, 0.28);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .msg-group {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: 89%;
+    }
+
+    .msg-group.incoming { align-self: flex-start; }
+    .msg-group.outgoing { align-self: flex-end; flex-direction: row-reverse; }
+
+    .msg-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(232, 190, 108, 0.56);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.48s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .msg-group.outgoing .msg-avatar {
+      border-color: rgba(60, 227, 181, 0.62);
+    }
+
+    .msg-avatar img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .msg-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .msg-group.outgoing .msg-stack { align-items: flex-end; }
+    .msg-group.incoming .msg-stack { align-items: flex-start; }
+
+    .msg-sender {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #f5d38c;
+      padding-left: 6px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+
+    .msg-bubble {
+      padding: 10px 14px 9px;
+      font-size: clamp(0.92rem, 2.2vw, 1rem);
+      line-height: 1.48;
+      color: #f8f2e6;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 6px 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .msg-bubble.has-reply {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+    }
+
+    .reply-quote {
+      border-left: 2.5px solid var(--val-mint);
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 0 8px 8px 0;
+      padding: 5px 10px;
+      font-size: 0.84em;
+    }
+
+    .reply-quote.gold-bar { border-left-color: var(--gold); }
+    .reply-author { display: block; font-weight: 600; color: #8af7d9; margin-bottom: 1px; }
+    .reply-quote.gold-bar .reply-author { color: var(--gold-bright); }
+    .reply-snippet { color: rgba(246, 239, 226, 0.72); }
+
+    .msg-reply-body {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 6px 12px;
+    }
+
+    .msg-group.incoming .msg-bubble {
+      background: linear-gradient(135deg, rgba(28, 36, 33, 0.92), rgba(16, 24, 21, 0.94));
+      border: 1px solid rgba(232, 190, 108, 0.36);
+      border-radius: 16px 16px 16px 4px;
+    }
+
+    .msg-group.outgoing .msg-bubble {
+      background: linear-gradient(135deg, rgba(24, 86, 74, 0.84), rgba(20, 56, 62, 0.88));
+      border: 1px solid rgba(60, 227, 181, 0.4);
+      border-radius: 16px 16px 4px 16px;
+    }
+
+    .d1 { transition-delay: 0.1s; }
+    .d2 { transition-delay: 0.3s; }
+    .d3 { transition-delay: 0.52s; }
+    .d4 { transition-delay: 0.76s; }
+    .d5 { transition-delay: 1.05s; }
+    .d6 { transition-delay: 1.32s; }
+
+    #chat-memory.visible .msg-avatar,
+    #chat-memory.visible .msg-sender,
+    #chat-memory.visible .msg-bubble {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .msg-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(246, 239, 226, 0.6);
+      white-space: nowrap;
+    }
+
+    .msg-checks {
+      width: 14px;
+      height: 11px;
+      color: #8af7d9;
+    }
+
+    .chat-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 22px;
+      border-top: 1px solid rgba(232, 190, 108, 0.18);
+      background: rgba(8, 13, 11, 0.56);
+    }
+
+    .chat-foot-note {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .orig-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 190, 108, 0.36);
+      background: rgba(232, 190, 108, 0.12);
+      color: var(--gold-bright);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .orig-btn:hover {
+      background: rgba(60, 227, 181, 0.22);
+      border-color: var(--val-mint);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* ================= INTERACTIVE D20 ROLLER ================= */
+    .dice-panel {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 34px 24px 30px;
+      text-align: center;
+    }
+
+    .die-stage {
+      width: 128px;
+      height: 128px;
+      margin: 0 auto 22px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .die-stage:hover { transform: scale(1.06); }
+
+    .die-stage.rolling svg {
+      animation: spinDie 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes spinDie {
+      0% { transform: rotate(0deg) scale(0.9); }
+      50% { transform: rotate(220deg) scale(1.12); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .die-stage svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 24px rgba(232, 190, 108, 0.42));
+    }
+
+    .die-number {
+      position: absolute;
+      font-family: var(--font-roman);
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff8eb;
+      text-shadow: 0 0 14px rgba(232, 190, 108, 0.65);
+      pointer-events: none;
+    }
+
+    .roll-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 32px;
+      min-height: 52px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(250, 224, 162, 0.65);
+      background: linear-gradient(135deg, rgba(29, 154, 123, 0.85), rgba(168, 120, 34, 0.85));
+      color: #fffaf0;
+      font-family: var(--font-roman);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.48);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .roll-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 44px rgba(60, 227, 181, 0.28);
+    }
+
+    .roll-result {
+      margin-top: 18px;
+      min-height: 46px;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: var(--gold-bright);
+      padding: 0 8px;
+      transition: opacity 0.25s ease;
+    }
+
+    /* ================= FOOTER ================= */
+    footer.footer {
+      text-align: center;
+      padding-top: 26px;
+      border-top: 1px solid rgba(232, 190, 108, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-line {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.28rem;
+      color: var(--gold-bright);
+    }
+
+    .footer-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ================= LIGHTBOX ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(7, 12, 10, 0.94);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open { opacity: 1; visibility: visible; }
+
+    .lightbox img {
+      max-width: min(94vw, 960px);
+      max-height: 88dvh;
+      width: auto;
+      height: auto;
+      border-radius: 14px;
+      border: 1.5px solid rgba(232, 190, 108, 0.52);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85);
+      cursor: default;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(250, 224, 162, 0.56);
+      background: rgba(20, 32, 27, 0.9);
+      color: #fff8eb;
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    @media (max-width: 520px) {
+      .page-shell { padding: 0 14px 56px; }
+      .msg-group { max-width: 97%; }
+      .msg-avatar { width: 34px; height: 34px; }
+      .intro-corner { width: 32px; height: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    /* ================= MUSIC MINI-PLAYER ================= */
+    .music-dock {
+      position: fixed;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 55;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px 8px 9px;
+      border-radius: 999px;
+      background: rgba(12, 20, 17, 0.86);
+      border: 1px solid rgba(232, 190, 108, 0.44);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.56);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.entered .music-dock { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .music-toggle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(250, 224, 162, 0.65);
+      background: linear-gradient(135deg, rgba(168, 36, 48, 0.86), rgba(145, 98, 28, 0.86));
+      color: #fffaf0;
+      font-size: 13px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .music-eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 14px; width: 15px; }
+    .music-eq i { display: block; width: 3px; height: 35%; border-radius: 2px; background: var(--gold); }
+    .music-dock.playing .music-eq i:nth-child(1) { animation: mEq 0.75s ease-in-out infinite alternate; }
+    .music-dock.playing .music-eq i:nth-child(2) { animation: mEq 0.58s ease-in-out 0.15s infinite alternate; }
+    .music-dock.playing .music-eq i:nth-child(3) { animation: mEq 0.82s ease-in-out 0.3s infinite alternate; }
+    @keyframes mEq { from { height: 22%; } to { height: 100%; } }
+    .music-vol { width: 68px; accent-color: #e8be6c; cursor: pointer; }
+  </style>
+</head>
+<body class="locked">
+  <canvas id="magic-canvas" aria-hidden="true"></canvas>
+  <div class="rune-mist" aria-hidden="true"></div>
+
+  <!-- ================= BACKGROUND MUSIC (starts at chorus 00:56) ================= -->
+  <audio id="bg-music" src="./music.mp3" loop preload="metadata"></audio>
+
+  <div class="music-dock" id="music-dock" aria-label="Управление музыкой">
+    <button class="music-toggle" id="music-toggle" type="button" title="Пауза / Воспроизведение">&#10074;&#10074;</button>
+    <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    <input class="music-vol" id="music-vol" type="range" min="0" max="100" value="25" aria-label="Громкость музыки" />
+  </div>
+
+  <!-- ================= INTRO: D20 GRIMOIRE GATE ================= -->
+  <div class="intro-gate" id="intro-gate" role="dialog" aria-label="Вход в сказочное поздравление для Дарины">
+    <span class="intro-corner tl" aria-hidden="true"></span>
+    <span class="intro-corner tr" aria-hidden="true"></span>
+    <span class="intro-corner bl" aria-hidden="true"></span>
+    <span class="intro-corner br" aria-hidden="true"></span>
+
+    <svg class="d20-emblem" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <circle cx="90" cy="90" r="80" stroke="#e8be6c" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="5 7" class="spin-rune" />
+      <polygon points="90,18 152,54 152,126 90,162 28,126 28,54" stroke="#fae0a2" stroke-opacity="0.72" stroke-width="1.6" fill="rgba(20, 34, 28, 0.55)" />
+      <!-- Inner D20 facets -->
+      <polygon points="90,42 132,114 48,114" stroke="#e8be6c" stroke-width="1.4" fill="rgba(232,190,108,0.08)" />
+      <line x1="90" y1="18" x2="90" y2="42" stroke="#e8be6c" stroke-opacity="0.7" stroke-width="1.2" />
+      <line x1="28" y1="54" x2="90" y2="42" stroke="#e8be6c" stroke-opacity="0.5" stroke-width="1" />
+      <line x1="152" y1="54" x2="90" y2="42" stroke="#e8be6c" stroke-opacity="0.5" stroke-width="1" />
+      <line x1="28" y1="54" x2="48" y2="114" stroke="#e8be6c" stroke-opacity="0.5" stroke-width="1" />
+      <line x1="152" y1="54" x2="132" y2="114" stroke="#e8be6c" stroke-opacity="0.5" stroke-width="1" />
+      <line x1="28" y1="126" x2="48" y2="114" stroke="#e8be6c" stroke-opacity="0.5" stroke-width="1" />
+      <line x1="152" y1="126" x2="132" y2="114" stroke="#e8be6c" stroke-opacity="0.5" stroke-width="1" />
+      <line x1="90" y1="162" x2="48" y2="114" stroke="#e8be6c" stroke-opacity="0.5" stroke-width="1" />
+      <line x1="90" y1="162" x2="132" y2="114" stroke="#e8be6c" stroke-opacity="0.5" stroke-width="1" />
+      <!-- Tiny Cult red crown glint -->
+      <path d="M74 88 L79 74 L90 83 L101 74 L106 88 Z" fill="#181214" stroke="#e63946" stroke-width="1.4" />
+      <circle cx="90" cy="83" r="3.4" fill="#e63946" />
+      <text x="90" y="109" text-anchor="middle" fill="#fff8eb" font-family="Cinzel, serif" font-size="16" font-weight="700">20</text>
+    </svg>
+
+    <div class="intro-eyebrow">Хроники пати &bull; MMXXVI &rarr; MMXXVII</div>
+    <h1 class="intro-title">Для Дарины</h1>
+    <p class="intro-sub">
+      Брось инициативу и открой гримуар с пожеланиями, любимыми мирами и нашей классикой!
+    </p>
+
+    <button class="enter-btn" id="enter-btn" type="button">
+      <span>Бросить D20 и войти</span>
+      <span>&#10022;</span>
+    </button>
+  </div>
+
+  <!-- ================= MAIN PAGE ================= -->
+  <div class="page-shell">
+    <div class="top-bar">
+      <div class="top-pill">
+        <span class="dot-red"></span>
+        <span>ДАРИНА &bull; D20: 20/20</span>
+      </div>
+      <div class="top-pill">
+        <span class="dot-mint"></span>
+        <span>PSY &amp; LDA</span>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <header class="hero">
+      <svg class="hero-rune-bg spin-rune" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <circle cx="100" cy="100" r="92" stroke="#e8be6c" stroke-width="1" stroke-dasharray="4 6" />
+        <circle cx="100" cy="100" r="76" stroke="#3ce3b5" stroke-width="0.8" />
+        <polygon points="100,12 176,144 24,144" stroke="#e8be6c" stroke-width="0.8" />
+        <polygon points="100,188 176,56 24,56" stroke="#e63946" stroke-width="0.8" />
+      </svg>
+
+      <div class="hero-badge">
+        <span class="dot-red"></span>
+        <span>Кампания №04 &bull; Звёздочка пати</span>
+      </div>
+
+      <h1 class="hero-title">С Новым 2027 годом,<br />Дарина!</h1>
+
+      <p class="hero-sub">
+        Между ритуалами Культа, бросками D20, раундами в Valorant и легендарным походом за ведомостью к Дербенёвой.
+      </p>
+
+      <div class="hero-tags">
+        <span class="lore-tag">D&amp;D</span>
+        <span class="lore-tag red">Cult of the Lamb</span>
+        <span class="lore-tag mint">Valorant</span>
+        <span class="lore-tag red">Kengan Ashura</span>
+        <span class="lore-tag">PSY &amp; LDA</span>
+      </div>
+
+      <a href="#letter" class="scroll-cue" aria-label="Перейти к письму">
+        <span>Открыть свиток</span>
+        <span class="scroll-sword"></span>
+      </a>
+    </header>
+
+    <!-- LETTER -->
+    <section id="letter" class="block reveal">
+      <div class="sec-head">
+        <span class="sec-eyebrow">// Страница гримуара</span>
+        <h2 class="sec-title">Новогоднее послание</h2>
+      </div>
+
+      <article class="grimoire-card">
+        <div class="grimoire-bar">
+          <span>&#10022; Свиток 2027</span>
+          <span>Крит: 20</span>
+        </div>
+
+        <div class="letter-body">
+          <p class="letter-salutation">Вот и заканчивается 2026 год!</p>
+
+          <p>
+            Жаль, что не всё можно оставить в прошлом — но сегодня хочется говорить только о самом
+            лучшем. Сколько мы обсуждали <strong>Cult of the Lamb</strong>! Как ходили вместе на
+            <strong>D&amp;D</strong> и как ты упорно пыталась зазвать туда вообще всех.
+          </p>
+
+          <p>
+            А ещё — как <strong>Марк</strong> топтал твои грядки в <strong>Minecraft</strong>, как мы
+            боролись с преподавателями и ходили вымогать зачётки и ведомости у
+            <strong>Дербенёвой</strong>. Ну и, конечно, как на прошлый Новый год мы вообще стали
+            главными звёздочками!
+          </p>
+
+          <div class="thanks-banner">
+            И отдельное, огромное спасибо тебе за игру на <strong>PSY</strong> и <strong>LDA</strong> —
+            без тебя в этих мирах не было бы столько тепла, смеха и живых историй.
+          </div>
+
+          <p>
+            Оставайся такой же радостной, светлой и позитивной, как сейчас. Пусть каждый новый квест
+            идёт как по маслу — и <strong>удачного празднования!</strong>
+          </p>
+
+          <div class="letter-sign">
+            <span class="sign-quote">Твоя пати недопонятых писателей &#10022;</span>
+            <span class="wax-seal">2026 &rarr; 2027 &bull; Запечатано</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PARTY ROSTER: CULT OF THE LAMB & VALORANT -->
+    <section id="party" class="block reveal">
+      <div class="sec-head">
+        <span class="sec-eyebrow">// Собрание союзников</span>
+        <h2 class="sec-title">Герои твоих миров</h2>
+        <p class="sec-desc">
+          Небольшой отряд из твоих любимых вселенных, готовый поддержать тебя в 2027-м.
+        </p>
+      </div>
+
+      <div class="party-group-label cult">Cult of the Lamb</div>
+      <div class="roster-grid">
+        <!-- АГНЕЦ -->
+        <article class="char-card cult-theme">
+          <div class="char-art">
+            <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <!-- Red cloak -->
+              <path d="M26 106 C28 80, 92 80, 94 106 Z" fill="#b91c1c" stroke="#181214" stroke-width="3" />
+              <!-- Fleece ruff -->
+              <circle cx="42" cy="76" r="11" fill="#f7f2ea" />
+              <circle cx="60" cy="78" r="12" fill="#f7f2ea" />
+              <circle cx="78" cy="76" r="11" fill="#f7f2ea" />
+              <!-- Ears -->
+              <ellipse cx="32" cy="54" rx="12" ry="6" transform="rotate(-18 32 54)" fill="#241c1f" />
+              <ellipse cx="88" cy="54" rx="12" ry="6" transform="rotate(18 88 54)" fill="#241c1f" />
+              <!-- Lamb head -->
+              <circle cx="60" cy="58" r="24" fill="#f7f2ea" stroke="#181214" stroke-width="2.5" />
+              <!-- Fluffy wool top -->
+              <circle cx="46" cy="40" r="9" fill="#f7f2ea" />
+              <circle cx="60" cy="36" r="10" fill="#f7f2ea" />
+              <circle cx="74" cy="40" r="9" fill="#f7f2ea" />
+              <!-- Cute glowing eyes -->
+              <ellipse cx="51" cy="59" rx="3.4" ry="4.5" fill="#181214" />
+              <ellipse cx="69" cy="59" rx="3.4" ry="4.5" fill="#181214" />
+              <circle cx="50" cy="57.5" r="1.3" fill="#fff" />
+              <circle cx="68" cy="57.5" r="1.3" fill="#fff" />
+              <!-- Iconic Black Crown with Red Eye -->
+              <path d="M40 31 L44 10 L54 22 L60 12 L66 22 L76 10 L80 31 Z" fill="#181214" stroke="#e63946" stroke-width="2" />
+              <circle cx="60" cy="24" r="5" fill="#e63946" />
+              <circle cx="60" cy="24" r="2" fill="#181214" />
+            </svg>
+          </div>
+          <h3 class="char-name">Агнец</h3>
+          <span class="char-role">Культ &bull; Лидер</span>
+          <p class="char-desc">Благословляет паству и гарантирует +100% к уюту на грядках (даже против Марка).</p>
+        </article>
+
+        <!-- НАРИНДЕР -->
+        <article class="char-card cult-theme">
+          <div class="char-art">
+            <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <!-- White-gold halo chains -->
+              <circle cx="60" cy="60" r="46" stroke="#e63946" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 6" />
+              <!-- Tall cat ears -->
+              <path d="M36 48 L30 18 L52 38 Z" fill="#1a1417" stroke="#f7f2ea" stroke-width="2" />
+              <path d="M84 48 L90 18 L68 38 Z" fill="#1a1417" stroke="#f7f2ea" stroke-width="2" />
+              <!-- Cloak -->
+              <path d="M24 108 C30 78, 90 78, 96 108 Z" fill="#f2ece1" stroke="#b91c1c" stroke-width="2.5" />
+              <!-- Black cat head -->
+              <ellipse cx="60" cy="58" rx="25" ry="23" fill="#1a1417" stroke="#f7f2ea" stroke-width="2" />
+              <!-- Three glowing crimson eyes -->
+              <path d="M44 58 L54 55 L52 62 Z" fill="#e63946" />
+              <path d="M76 58 L66 55 L68 62 Z" fill="#e63946" />
+              <ellipse cx="60" cy="45" rx="4.5" ry="6" fill="#e63946" />
+              <ellipse cx="60" cy="45" rx="1.5" ry="4" fill="#181214" />
+              <!-- Collar chain -->
+              <path d="M42 82 Q60 94 78 82" stroke="#e8be6c" stroke-width="2.5" stroke-dasharray="4 3" />
+            </svg>
+          </div>
+          <h3 class="char-name">Тот, Кто Ждёт</h3>
+          <span class="char-role">Покровитель &bull; Варлок</span>
+          <p class="char-desc">Трёхглазый союзник для ночных дебатов и важных контрактов за зачётку.</p>
+        </article>
+
+        <!-- ЛЕШИЙ -->
+        <article class="char-card cult-theme">
+          <div class="char-art">
+            <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <!-- Leafy forest crown -->
+              <path d="M26 56 C20 34, 42 20, 60 28 C78 20, 100 34, 94 56 Z" fill="#1f6f50" stroke="#133d2e" stroke-width="2.5" />
+              <ellipse cx="40" cy="36" rx="10" ry="18" transform="rotate(-32 40 36)" fill="#2d9d70" />
+              <ellipse cx="80" cy="36" rx="10" ry="18" transform="rotate(32 80 36)" fill="#2d9d70" />
+              <!-- Cloak -->
+              <path d="M28 106 C34 78, 86 78, 92 106 Z" fill="#1e5e46" stroke="#e8be6c" stroke-width="2" />
+              <!-- Bushy head -->
+              <circle cx="60" cy="62" r="24" fill="#1a4d3a" stroke="#0f2f23" stroke-width="2.5" />
+              <!-- Iconic white bandage cross -->
+              <rect x="38" y="54" width="44" height="14" rx="4" transform="rotate(-6 60 61)" fill="#f3ede2" />
+              <path d="M53 56 L66 66 M66 56 L53 66" stroke="#b91c1c" stroke-width="3" stroke-linecap="round" />
+              <!-- Green eye crown -->
+              <path d="M46 28 L52 14 L60 24 L68 14 L74 28 Z" fill="#181214" stroke="#e63946" stroke-width="1.8" />
+              <circle cx="60" cy="23" r="3.5" fill="#e63946" />
+            </svg>
+          </div>
+          <h3 class="char-name">Леший</h3>
+          <span class="char-role">Епископ Чащи</span>
+          <p class="char-desc">Хранитель тёмного леса, грибов и всех твоих любимых сюжетных обсуждений.</p>
+        </article>
+      </div>
+
+      <div class="party-group-label val">Valorant</div>
+      <div class="roster-grid">
+        <!-- ДЖЕТТ -->
+        <article class="char-card val-theme">
+          <div class="char-art">
+            <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <!-- Swirling wind rings -->
+              <path d="M18 68 C26 24, 94 24, 102 68" stroke="#3ce3b5" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7" />
+              <path d="M28 84 C44 98, 86 96, 98 72" stroke="#d9fff4" stroke-width="2" stroke-linecap="round" stroke-opacity="0.55" />
+              <!-- Twin silver kunai blades -->
+              <g transform="rotate(-28 48 60)">
+                <polygon points="48,18 57,54 48,66 39,54" fill="#d9f9f0" stroke="#1d9a7b" stroke-width="2" />
+                <line x1="48" y1="66" x2="48" y2="94" stroke="#3ce3b5" stroke-width="3" />
+                <circle cx="48" cy="96" r="5" stroke="#d9f9f0" stroke-width="2" />
+              </g>
+              <g transform="rotate(28 72 60)">
+                <polygon points="72,18 81,54 72,66 63,54" fill="#f0fffb" stroke="#1d9a7b" stroke-width="2" />
+                <line x1="72" y1="66" x2="72" y2="94" stroke="#3ce3b5" stroke-width="3" />
+                <circle cx="72" cy="96" r="5" stroke="#f0fffb" stroke-width="2" />
+              </g>
+            </svg>
+          </div>
+          <h3 class="char-name">Джетт</h3>
+          <span class="char-role">Дуэлянт &bull; Ветер</span>
+          <p class="char-desc">Всегда на шаг впереди, вырывает раунды на стиле и уворачивается от сессии.</p>
+        </article>
+
+        <!-- СЕЙДЖ -->
+        <article class="char-card val-theme">
+          <div class="char-art">
+            <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <!-- Radiant jade healing orb -->
+              <circle cx="60" cy="58" r="28" fill="rgba(60, 227, 181, 0.2)" stroke="#3ce3b5" stroke-width="2.5" />
+              <circle cx="60" cy="58" r="18" fill="rgba(167, 255, 232, 0.35)" stroke="#d9fff4" stroke-width="1.5" />
+              <polygon points="60,24 68,58 60,92 52,58" fill="#3ce3b5" fill-opacity="0.72" />
+              <polygon points="26,58 60,50 94,58 60,66" fill="#c7fff0" fill-opacity="0.72" />
+              <circle cx="60" cy="58" r="6" fill="#ffffff" />
+              <!-- Crystal shards -->
+              <polygon points="24,88 32,74 36,92" fill="#2bd9ad" />
+              <polygon points="96,88 88,74 84,92" fill="#2bd9ad" />
+            </svg>
+          </div>
+          <h3 class="char-name">Сейдж</h3>
+          <span class="char-role">Страж &bull; Исцеление</span>
+          <p class="char-desc">Воскресит настроение за секунду и поставит ледяную стену от любых проблем.</p>
+        </article>
+
+        <!-- ОМЕН -->
+        <article class="char-card val-theme">
+          <div class="char-art">
+            <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <!-- Shadow hood -->
+              <path d="M26 104 C28 60, 38 22, 60 22 C82 22, 92 60, 94 104 Z" fill="#182230" stroke="#3ce3b5" stroke-width="2" />
+              <path d="M40 58 C42 36, 78 36, 80 58 C78 78, 42 78, 40 58 Z" fill="#090d14" />
+              <!-- Three signature glowing slits -->
+              <line x1="48" y1="50" x2="72" y2="50" stroke="#3ce3b5" stroke-width="3.5" stroke-linecap="round" />
+              <line x1="49" y1="59" x2="71" y2="59" stroke="#3ce3b5" stroke-width="3.5" stroke-linecap="round" />
+              <line x1="52" y1="68" x2="68" y2="68" stroke="#3ce3b5" stroke-width="3.2" stroke-linecap="round" />
+              <!-- Shadow wisps -->
+              <path d="M18 92 Q32 76 42 96" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="2" fill="none" />
+              <path d="M102 92 Q88 76 78 96" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="2" fill="none" />
+            </svg>
+          </div>
+          <h3 class="char-name">Омен</h3>
+          <span class="char-role">Специалист &bull; Тень</span>
+          <p class="char-desc">Внезапно появляется в войсе, когда пора запускать новую партию или катку.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SIGNATURE ARENA ART: OHMA TOKITA (KENGAN ASHURA) -->
+    <section id="ohma-artifact" class="block reveal">
+      <div class="sec-head">
+        <span class="sec-eyebrow">// Особый свиток арены</span>
+        <h2 class="sec-title">Токита Ома</h2>
+        <p class="sec-desc">
+          Сигнатурный кадр из «Кэнгана» — потому что настоящий стиль не спутаешь ни с чем.
+        </p>
+      </div>
+
+      <div class="arena-wrap">
+        <figure class="arena-card" id="ohma-card" title="Нажми, чтобы открыть во весь экран">
+          <div class="arena-frame">
+            <img src="./ohma.jpg" alt="Токита Ома — Кэнган Асура" />
+            <div class="arena-sheen" aria-hidden="true"></div>
+          </div>
+          <figcaption class="arena-meta">
+            <span>&#10022; Асура &bull; Кэнган Арена</span>
+            <span>Нажми, чтобы увеличить &#8599;</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- CHAT ARCHIVE MEMORY -->
+    <section id="chat-memory" class="block reveal">
+      <div class="sec-head">
+        <span class="sec-eyebrow">// Архив переписки</span>
+        <h2 class="sec-title">Пати недопонятых писателей</h2>
+        <p class="sec-desc">
+          Самый тёплый и уютный диалог года — обязан храниться в этом гримуаре.
+        </p>
+      </div>
+
+      <div class="grimoire-card chat-card">
+        <div class="grimoire-bar">
+          <span>&#10022; Переписка &bull; 21:59–22:00</span>
+          <span>Сохранено</span>
+        </div>
+
+        <div class="chat-thread" role="log" aria-label="Архив переписки с Дариной">
+          <div class="chat-date-pill">Легендарная пати &bull; 21:59</div>
+
+          <div class="msg-group incoming">
+            <div class="msg-avatar d1">
+              <img src="./avatar-darina.png" alt="Аватар Дарины" />
+            </div>
+            <div class="msg-stack">
+              <span class="msg-sender d1">.:+*°•дарина •°*+:.</span>
+              <div class="msg-bubble d1">
+                <span>Будто мои кому-то нужны. Этот отрывок только ты читал</span>
+                <span class="msg-meta">21:59</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-group outgoing">
+            <div class="msg-avatar d2">
+              <img src="./avatar-me.png" alt="Аватар отправителя" />
+            </div>
+            <div class="msg-stack">
+              <div class="msg-bubble d2">
+                <span>Напалм уже не тот</span>
+                <span class="msg-meta">
+                  <span>21:59</span>
+                  <svg class="msg-checks" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 6l3 3 6-7" /><path d="M6.5 6l3 3L15 2" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-group incoming">
+            <div class="msg-avatar d3">
+              <img src="./avatar-darina.png" alt="Аватар Дарины" />
+            </div>
+            <div class="msg-stack">
+              <div class="msg-bubble has-reply d3">
+                <div class="reply-quote">
+                  <span class="reply-author">nicastast</span>
+                  <span class="reply-snippet">Я не хочу больше дра...</span>
+                </div>
+                <div class="msg-reply-body">
+                  <span>Ну, тоже правильно</span>
+                  <span class="msg-meta">21:59</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-group outgoing">
+            <div class="msg-avatar d4">
+              <img src="./avatar-me.png" alt="Аватар отправителя" />
+            </div>
+            <div class="msg-stack">
+              <div class="msg-bubble has-reply d4">
+                <div class="reply-quote gold-bar">
+                  <span class="reply-author">.:+*°•дарина •°*+:.</span>
+                  <span class="reply-snippet">Будто мои кому-то нужны. Этот о...</span>
+                </div>
+                <div class="msg-reply-body">
+                  <span>Как минимум нужен мне : )</span>
+                  <span class="msg-meta">
+                    <span>21:59</span>
+                    <svg class="msg-checks" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M1 6l3 3 6-7" /><path d="M6.5 6l3 3L15 2" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-group incoming">
+            <div class="msg-avatar d6">
+              <img src="./avatar-darina.png" alt="Аватар Дарины" />
+            </div>
+            <div class="msg-stack">
+              <div class="msg-bubble d5">
+                <span>Ну вот, а твой нужен мне. Я как всё прочту, как создадим свою пати недопонятых писателей</span>
+                <span class="msg-meta">22:00</span>
+              </div>
+              <div class="msg-bubble d6">
+                <span>Всё, я тебя записываю не как хамло, а как недопонятый гений</span>
+                <span class="msg-meta">22:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-foot">
+          <span class="chat-foot-note">Архив гильдии &bull; «Недопонятые писатели»</span>
+          <button class="orig-btn" id="open-chat-orig" type="button">Оригинал скрина &#8599;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE D20 ROLLER -->
+    <section id="dice" class="block reveal">
+      <div class="sec-head">
+        <span class="sec-eyebrow">// Проверка удачи</span>
+        <h2 class="sec-title">Бросок D20 на 2027 год</h2>
+        <p class="sec-desc">
+          Нажми на кубик — узнай, какое предсказание приготовили боги Культа и кубы.
+        </p>
+      </div>
+
+      <div class="grimoire-card dice-panel">
+        <div class="die-stage" id="die-stage" role="button" tabindex="0" aria-label="Бросить кубик D20">
+          <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="rgba(26, 42, 36, 0.9)" stroke="#e8be6c" stroke-width="2.5" />
+            <polygon points="60,22 94,80 26,80" fill="rgba(230, 57, 70, 0.16)" stroke="#fae0a2" stroke-width="1.6" />
+            <line x1="60" y1="6" x2="60" y2="22" stroke="#e8be6c" stroke-width="1.4" />
+            <line x1="12" y1="33" x2="26" y2="80" stroke="#e8be6c" stroke-opacity="0.55" stroke-width="1.2" />
+            <line x1="108" y1="33" x2="94" y2="80" stroke="#e8be6c" stroke-opacity="0.55" stroke-width="1.2" />
+            <line x1="60" y1="114" x2="26" y2="80" stroke="#e8be6c" stroke-opacity="0.55" stroke-width="1.2" />
+            <line x1="60" y1="114" x2="94" y2="80" stroke="#e8be6c" stroke-opacity="0.55" stroke-width="1.2" />
+          </svg>
+          <span class="die-number" id="die-number">20</span>
+        </div>
+
+        <button class="roll-btn" id="roll-btn" type="button">&#10022; Бросить D20</button>
+        <div class="roll-result" id="roll-result" aria-live="polite">
+          Кубик заряжен на удачу. Нажми, чтобы получить пророчество!
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer reveal">
+      <p class="footer-line">Пусть в 2027-м каждый бросок будет двадцаткой, Дарина! &#10022;</p>
+      <p class="footer-note">Спасибо за PSY, LDA, D&amp;D и нашу пати &bull; 2026 &rarr; 2027</p>
+    </footer>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Закрыть">&times;</button>
+    <img id="lightbox-img" src="./ohma.jpg" alt="Просмотр изображения" />
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ==========================================================
+         BACKGROUND MUSIC (starts gently at chorus 00:56 and plays on)
+         ========================================================== */
+      const CHORUS_START = 55.6;
+      const DEFAULT_VOL = 0.25;
+      const musicAudio = document.getElementById("bg-music");
+      const musicDock = document.getElementById("music-dock");
+      const musicToggle = document.getElementById("music-toggle");
+      const musicVol = document.getElementById("music-vol");
+      let musicSeeked = false;
+      let fadeTimer = null;
+
+      function setMusicUI(playing) {
+        if (!musicDock || !musicToggle) return;
+        musicDock.classList.toggle("playing", playing);
+        musicToggle.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
+      }
+
+      function fadeInMusic(target) {
+        clearInterval(fadeTimer);
+        if (!musicAudio) return;
+        musicAudio.volume = Math.min(target, 0.03);
+        fadeTimer = setInterval(() => {
+          if (musicAudio.paused) { clearInterval(fadeTimer); return; }
+          const next = musicAudio.volume + 0.025;
+          if (next >= target) { musicAudio.volume = target; clearInterval(fadeTimer); }
+          else { musicAudio.volume = next; }
+        }, 70);
+      }
+
+      function ensureChorusSeek() {
+        if (musicSeeked || !musicAudio) return;
+        if (musicAudio.readyState >= 1) {
+          try { musicAudio.currentTime = CHORUS_START; musicSeeked = true; } catch (e) {}
+        }
+      }
+
+      function startMusicHook() {
+        if (!musicAudio) return;
+        const target = Number(musicVol ? musicVol.value : 25) / 100;
+        if (!musicSeeked) {
+          if (musicAudio.readyState >= 1) ensureChorusSeek();
+          else musicAudio.addEventListener("loadedmetadata", ensureChorusSeek, { once: true });
+        }
+        const playPromise = musicAudio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise.then(() => {
+            if (!musicSeeked) {
+              setTimeout(() => { if (!musicSeeked && musicAudio.readyState >= 1) ensureChorusSeek(); }, 120);
+            }
+            fadeInMusic(target > 0 ? target : DEFAULT_VOL);
+            setMusicUI(true);
+          }).catch(() => setMusicUI(false));
+        } else {
+          fadeInMusic(target);
+          setMusicUI(true);
+        }
+      }
+
+      if (musicToggle && musicAudio) {
+        musicToggle.addEventListener("click", () => {
+          if (musicAudio.paused) {
+            const p = musicAudio.play();
+            if (p && typeof p.then === "function") p.then(() => setMusicUI(true)).catch(() => setMusicUI(false));
+            else setMusicUI(true);
+          } else {
+            clearInterval(fadeTimer);
+            musicAudio.pause();
+            setMusicUI(false);
+          }
+        });
+      }
+      if (musicVol && musicAudio) {
+        musicVol.addEventListener("input", () => {
+          clearInterval(fadeTimer);
+          musicAudio.volume = Number(musicVol.value) / 100;
+        });
+      }
+
+      /* ==========================================================
+         ENCHANTED FIREFLIES & RUNE SPARKS CANVAS
+         ========================================================== */
+      const canvas = document.getElementById("magic-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0, height = 0, dpr = 1;
+      const fireflies = [];
+      const sparks = [];
+      const sparkPalette = ["232, 190, 108", "250, 224, 162", "60, 227, 181", "230, 57, 70", "255, 248, 235"];
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initFireflies() {
+        fireflies.length = 0;
+        const count = width < 600 ? 40 : 64;
+        for (let i = 0; i < count; i++) {
+          fireflies.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1 + Math.random() * 2.5,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: -0.15 - Math.random() * 0.36,
+            phase: Math.random() * Math.PI * 2,
+            color: i % 5 === 0 ? "60, 227, 181" : i % 7 === 0 ? "230, 57, 70" : "232, 190, 108"
+          });
+        }
+      }
+
+      function burstSparks(ox, oy, count = 40) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const speed = 2.2 + Math.random() * 6.5;
+          sparks.push({
+            x: ox, y: oy,
+            vx: Math.cos(a) * speed,
+            vy: Math.sin(a) * speed - 1.2,
+            r: 1.6 + Math.random() * 3,
+            life: 1,
+            decay: 0.013 + Math.random() * 0.016,
+            color: sparkPalette[Math.floor(Math.random() * sparkPalette.length)]
+          });
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < fireflies.length; i++) {
+          const f = fireflies[i];
+          f.phase += 0.022;
+          f.x += f.vx + Math.sin(f.phase) * 0.22;
+          f.y += f.vy;
+          if (f.y < -14) { f.y = height + 14; f.x = Math.random() * width; }
+          if (f.x < -14) f.x = width + 14;
+          if (f.x > width + 14) f.x = -14;
+
+          const glow = 0.35 + Math.abs(Math.sin(f.phase * 1.1)) * 0.55;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${f.color}, ${glow})`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 3, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${f.color}, ${glow * 0.14})`;
+          ctx.fill();
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.07;
+          s.vx *= 0.98;
+          s.life -= s.decay;
+          if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r * s.life, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.color}, ${s.life})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      resizeCanvas();
+      initFireflies();
+      loop();
+      window.addEventListener("resize", () => { resizeCanvas(); initFireflies(); });
+
+      /* ==========================================================
+         INTRO GATE
+         ========================================================== */
+      const introGate = document.getElementById("intro-gate");
+      const enterBtn = document.getElementById("enter-btn");
+
+      enterBtn.addEventListener("click", () => {
+        startMusicHook();
+        const r = enterBtn.getBoundingClientRect();
+        burstSparks(r.left + r.width / 2, r.top + r.height / 2, 48);
+        introGate.classList.add("hidden");
+
+        setTimeout(() => {
+          document.body.classList.remove("locked");
+          document.body.classList.add("entered");
+          window.scrollTo(0, 0);
+          observeReveals();
+        }, 380);
+      });
+
+      /* ==========================================================
+         SCROLL REVEALS
+         ========================================================== */
+      function observeReveals() {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add("visible");
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+        );
+        document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+      }
+
+      /* ==========================================================
+         3D TILT + LIGHTBOX
+         ========================================================== */
+      const ohmaCard = document.getElementById("ohma-card");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxClose = document.getElementById("lightbox-close");
+
+      function openLightbox(src, alt) {
+        lightboxImg.src = src;
+        lightboxImg.alt = alt || "Изображение";
+        lightbox.classList.add("open");
+      }
+      function closeLightbox() { lightbox.classList.remove("open"); }
+
+      ohmaCard.addEventListener("click", () => openLightbox("./ohma.jpg", "Токита Ома — Кэнган Асура"));
+      document.getElementById("open-chat-orig").addEventListener("click", () => openLightbox("./chat-memory.jpg", "Оригинал скриншота переписки"));
+      lightboxClose.addEventListener("click", (e) => { e.stopPropagation(); closeLightbox(); });
+      lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+
+      if (!window.matchMedia("(pointer: coarse)").matches) {
+        ohmaCard.addEventListener("pointermove", (e) => {
+          const rect = ohmaCard.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          ohmaCard.style.transform = `rotateX(${((0.5 - y) * 12).toFixed(2)}deg) rotateY(${((x - 0.5) * 12).toFixed(2)}deg) translateY(-4px)`;
+          ohmaCard.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+          ohmaCard.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+        });
+        ohmaCard.addEventListener("pointerleave", () => {
+          ohmaCard.style.transform = "rotateX(0deg) rotateY(0deg)";
+        });
+      }
+
+      /* ==========================================================
+         INTERACTIVE D20 PROPHECY ROLLER
+         ========================================================== */
+      const dieStage = document.getElementById("die-stage");
+      const dieNumber = document.getElementById("die-number");
+      const rollBtn = document.getElementById("roll-btn");
+      const rollResult = document.getElementById("roll-result");
+
+      const prophecies = [
+        { n: 20, text: "КРИТИЧЕСКИЙ УСПЕХ! Дербенёва сама приносит ведомость и ставит всё автоматом!" },
+        { n: 19, text: "19! Марк клятвенно обещает больше не топтать твои грядки в Minecraft!" },
+        { n: 20, text: "НАТУРАЛЬНАЯ 20! Ты снова главная звёздочка Нового 2027 года!" },
+        { n: 18, text: "18! Пати «недопонятых писателей» наконец собирается на эпическую кампанию!" },
+        { n: 17, text: "17! Агнец благословляет год, а Джетт и Сейдж несут тебе легчайший клатч!" },
+        { n: 20, text: "КРИТ 20! Токита Ома одобряет твою стойкость на пути через 2027-й!" }
+      ];
+      let pIndex = 0;
+      let rolling = false;
+
+      function doRoll() {
+        if (rolling) return;
+        rolling = true;
+        dieStage.classList.remove("rolling");
+        void dieStage.offsetWidth;
+        dieStage.classList.add("rolling");
+
+        let ticks = 0;
+        const iv = setInterval(() => {
+          dieNumber.textContent = String(1 + Math.floor(Math.random() * 20));
+          ticks += 1;
+          if (ticks >= 10) {
+            clearInterval(iv);
+            const outcome = prophecies[pIndex % prophecies.length];
+            pIndex += 1;
+            dieNumber.textContent = String(outcome.n);
+            rollResult.style.opacity = "0";
+            setTimeout(() => {
+              rollResult.textContent = outcome.text;
+              rollResult.style.opacity = "1";
+            }, 120);
+            const r = dieStage.getBoundingClientRect();
+            burstSparks(r.left + r.width / 2, r.top + r.height / 2, 50);
+            rolling = false;
+          }
+        }, 55);
+      }
+
+      rollBtn.addEventListener("click", doRoll);
+      dieStage.addEventListener("click", doRoll);
+      dieStage.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doRoll(); }
+      });
+    })();
+  </script>
+</body>
+</html>
